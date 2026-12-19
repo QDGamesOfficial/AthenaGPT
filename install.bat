@@ -2,10 +2,10 @@
 cd /d "%~dp0"
 chcp 65001 >nul
 setlocal
-title Установка AthenaGPT (QDGames)
+title Установка AthenaGPT v1.1 (QDGames)
 
 echo ============================================
-echo   Установка AthenaGPT (QDGames)
+echo   Установка AthenaGPT v1.1 (QDGames)
 echo ============================================
 echo.
 
@@ -17,7 +17,7 @@ if errorlevel 1 (
     winget install -e --id Python.Python.3.12 --accept-package-agreements --accept-source-agreements
     if errorlevel 1 (
         echo [ОШИБКА] Не удалось поставить Python автоматически!
-        echo Скачай вручную с https://www.python.org/downloads/
+        echo Скачай вручную с https://python.org
         echo При установке ОБЯЗАТЕЛЬНО поставь галочку "Add Python to PATH".
         pause
         exit /b 1
@@ -37,7 +37,7 @@ if errorlevel 1 (
     winget install -e --id Ollama.Ollama --accept-package-agreements --accept-source-agreements
     if errorlevel 1 (
         echo [ОШИБКА] Не удалось поставить Ollama автоматически!
-        echo Скачай установщик вручную с https://ollama.com/download
+        echo Скачай установщик вручную с https://ollama.com
         pause
         exit /b 1
     )
@@ -58,7 +58,7 @@ if errorlevel 1 (
 REM --- 3. Установка библиотек ---
 echo [3/4] Устанавливаю библиотеки Python...
 python -m pip install --upgrade pip --quiet
-python -m pip install customtkinter ollama pillow ddgs
+python -m pip install customtkinter ollama pillow ddgs pystray keyboard pypdf python-docx
 if errorlevel 1 (
     echo [ОШИБКА] Не удалось установить библиотеки. Проверь подключение к интернету.
     pause
@@ -66,25 +66,50 @@ if errorlevel 1 (
 )
 echo       Библиотеки установлены.
 
-REM --- 4. Загрузка моделей ---
-echo [4/4] Загружаю модели (это может занять 5-20 минут)...
+REM --- 4. Выбор и загрузка моделей ---
+echo.
+echo [4/4] Выбери набор моделей для загрузки:
+echo   [1] Полный комплект (Рекомендуется, 16 ГБ ОЗУ): Basic + Pro + Coder (~14 ГБ)
+echo   [2] Оптимальный (8-16 ГБ ОЗУ): Basic + Coder (~8 ГБ)
+echo   [3] Лёгкий (8 ГБ ОЗУ / слабый ПК): только AthenaBasic (~3.3 ГБ)
+echo   [4] Пропустить загрузку моделей (если уже скачаны)
+echo.
+set /p MODEL_CHOICE="Введи цифру (1-4) и нажми Enter [по умолчанию 1]: "
+if "%MODEL_CHOICE%"=="" set MODEL_CHOICE=1
+
+if "%MODEL_CHOICE%"=="4" goto finish_install
+
 echo.
 echo       Скачиваю AthenaBasic (Qwen 3.5 4B)...
 ollama pull qwen3.5:4b
 if errorlevel 1 (
-    echo [ОШИБКА] Модель 4b не скачалась. Проверь интернет и свободное место на диске.
+    echo [ОШИБКА] Модель AthenaBasic не скачалась. Проверь интернет и свободное место на диске.
     pause
     exit /b 1
 )
 
-echo.
-echo       Скачиваю AthenaPro (Qwen 3.5 9B)...
-ollama pull qwen3.5:9b
-if errorlevel 1 (
-    echo [ПРЕДУПРЕЖДЕНИЕ] Модель 9b не скачалась (возможно, мало места или памяти).
-    echo AthenaGPT будет работать на быстрой модели AthenaBasic.
+if "%MODEL_CHOICE%"=="1" (
+    echo.
+    echo       Скачиваю AthenaPro (Qwen 3.5 9B)...
+    ollama pull qwen3.5:9b
+    if errorlevel 1 (
+        echo [ПРЕДУПРЕЖДЕНИЕ] Модель AthenaPro не скачалась.
+    )
 )
 
+if "%MODEL_CHOICE%"=="1" goto pull_coder
+if "%MODEL_CHOICE%"=="2" goto pull_coder
+goto finish_install
+
+:pull_coder
+echo.
+echo       Скачиваю AthenaCoder (Qwen 2.5 Coder 7B)...
+ollama pull qwen2.5-coder:7b
+if errorlevel 1 (
+    echo [ПРЕДУПРЕЖДЕНИЕ] Модель AthenaCoder не скачалась.
+)
+
+:finish_install
 echo.
 echo ============================================
 echo   Установка успешно завершена!
