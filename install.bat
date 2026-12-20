@@ -2,10 +2,11 @@
 cd /d "%~dp0"
 chcp 65001 >nul
 setlocal
-title Установка AthenaGPT v1.1 (QDGames)
+title Установка AthenaGPT v1.2 (QDGames)
 
 echo ============================================
-echo   Установка AthenaGPT v1.1 (QDGames)
+echo   Установка AthenaGPT v1.2 (QDGames)
+echo   [Сборка в разработке - возможны баги]
 echo ============================================
 echo.
 
@@ -58,7 +59,7 @@ if errorlevel 1 (
 REM --- 3. Установка библиотек ---
 echo [3/4] Устанавливаю библиотеки Python...
 python -m pip install --upgrade pip --quiet
-python -m pip install customtkinter ollama pillow ddgs pystray keyboard pypdf python-docx
+python -m pip install customtkinter ollama pillow ddgs pystray keyboard pypdf python-docx psutil tkinterdnd2
 if errorlevel 1 (
     echo [ОШИБКА] Не удалось установить библиотеки. Проверь подключение к интернету.
     pause
@@ -66,53 +67,31 @@ if errorlevel 1 (
 )
 echo       Библиотеки установлены.
 
-REM --- 4. Выбор и загрузка моделей ---
+REM --- 4. Базовая модель (опционально) ---
 echo.
-echo [4/4] Выбери набор моделей для загрузки:
-echo   [1] Полный комплект (Рекомендуется, 16 ГБ ОЗУ): Basic + Pro + Coder (~14 ГБ)
-echo   [2] Оптимальный (8-16 ГБ ОЗУ): Basic + Coder (~8 ГБ)
-echo   [3] Лёгкий (8 ГБ ОЗУ / слабый ПК): только AthenaBasic (~3.3 ГБ)
-echo   [4] Пропустить загрузку моделей (если уже скачаны)
+echo [4/4] Загрузка базовой модели:
+echo   В AthenaGPT v1.2 появился встроенный каталог "Модели" прямо в окне программы!
+echo   Можешь скачать стартовую модель сейчас или пропустить и выбрать любую в интерфейсе.
 echo.
-set /p MODEL_CHOICE="Введи цифру (1-4) и нажми Enter [по умолчанию 1]: "
+echo   [1] Пропустить (скачаю сам через интерфейс "Модели") [по умолчанию]
+echo   [2] Скачать стартовую AthenaLite (gemma3:4b, ~3.3 ГБ — для чата, зрения и Alt+Q)
+echo.
+set /p MODEL_CHOICE="Введи цифру (1 или 2) и нажми Enter [по умолчанию 1]: "
 if "%MODEL_CHOICE%"=="" set MODEL_CHOICE=1
 
-if "%MODEL_CHOICE%"=="4" goto finish_install
-
-echo.
-echo       Скачиваю AthenaBasic (Qwen 3.5 4B)...
-ollama pull qwen3.5:4b
-if errorlevel 1 (
-    echo [ОШИБКА] Модель AthenaBasic не скачалась. Проверь интернет и свободное место на диске.
-    pause
-    exit /b 1
-)
-
-if "%MODEL_CHOICE%"=="1" (
+if "%MODEL_CHOICE%"=="2" (
     echo.
-    echo       Скачиваю AthenaPro (Qwen 3.5 9B)...
-    ollama pull qwen3.5:9b
+    echo       Скачиваю AthenaLite (gemma3:4b)...
+    ollama pull gemma3:4b
     if errorlevel 1 (
-        echo [ПРЕДУПРЕЖДЕНИЕ] Модель AthenaPro не скачалась.
+        echo [ПРЕДУПРЕЖДЕНИЕ] Не удалось скачать модель сейчас — сможешь скачать её в самой программе.
     )
 )
 
-if "%MODEL_CHOICE%"=="1" goto pull_coder
-if "%MODEL_CHOICE%"=="2" goto pull_coder
-goto finish_install
-
-:pull_coder
-echo.
-echo       Скачиваю AthenaCoder (Qwen 2.5 Coder 7B)...
-ollama pull qwen2.5-coder:7b
-if errorlevel 1 (
-    echo [ПРЕДУПРЕЖДЕНИЕ] Модель AthenaCoder не скачалась.
-)
-
-:finish_install
 echo.
 echo ============================================
 echo   Установка успешно завершена!
+echo   Не забудь скачать нужные модели во вкладке "Модели" внутри программы.
 echo ============================================
 set /p RUNNOW="Запустить AthenaGPT прямо сейчас? (Y/N): "
 if /I "%RUNNOW%"=="Y" goto run_app
